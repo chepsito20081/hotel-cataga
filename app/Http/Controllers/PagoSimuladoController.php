@@ -12,7 +12,9 @@ class PagoSimuladoController extends Controller
         $pago = Pago::with(['reserva.habitacion'])->where('codigoQR', $codigo)->firstOrFail();
 
         $estado = 'pendiente';
-        if ($pago->notificadoBot || in_array($pago->estado, ['Pendiente de validacion', 'Pagado'], true)) {
+        if (in_array($pago->estado, ['Cancelado', 'Reembolso pendiente', 'Reembolsado'], true)) {
+            $estado = 'cancelado';
+        } elseif ($pago->notificadoBot || in_array($pago->estado, ['Pendiente de validacion', 'Pagado'], true)) {
             $estado = 'pagado';
         } elseif ($pago->fechaExpiracion->isPast() || $pago->estado === 'Vencido') {
             $estado = 'vencido';

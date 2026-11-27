@@ -26,7 +26,7 @@ class ReservaController extends Controller
 
     public function buscar()
     {
-        return view('cliente.buscar');
+        return view('cliente.buscar', ['habitaciones' => Habitacion::orderBy('precioNoche')->get()]);
     }
 
     public function buscarPost(Request $request)
@@ -92,8 +92,55 @@ class ReservaController extends Controller
     public function misReservas()
     {
         Reserva::liberarVencidas();
-        $reservas = Reserva::with('habitacion')->where('idCliente', session('usuario_id'))->orderByDesc('idReserva')->get();
+        $reservas = Reserva::with(['habitacion', 'pagos', 'cargos'])->where('idCliente', session('usuario_id'))->orderByDesc('idReserva')->get();
         return view('cliente.mis_reservas', compact('reservas'));
+    }
+
+    // El cliente cancela su propia reserva
+    public function cancelar(Reserva $reserva)
+    {
+        abort_unless($reserva->idCliente === session('usuario_id'), 403);
+
+        if (!$reserva->es_activa) {
+            return back()->withErrors(['reserva' => 'Esta reserva ya no se puede cancelar.']);
+        }
+        if (!$reserva->puedeModificarCliente()) {
+            return back()->withErrors(['reserva' => 'El plazo de cancelación terminó. Comunícate con recepción al 967 051 543.']);
+        }
+
+        $reserva->cancelar();
+        $pago = $reserva->pagos()->latest('idPago')->first();
+        $msg = 'Tu reserva ' . $reserva->codigo . ' fue cancelada.';
+        if ($pago && $pago->estado === 'Reembolso pendiente') {
+            $msg .= ' Recepción coordinará tu reembolso.';
+        }
+        return redirect()->route('cliente.reservas')->with('ok', $msg);
+    }
+
+    // El cliente mueve su estadía a otra fecha (misma habitación y mismas noches)
+    public function reprogramar(Request $request, Reserva $reserva)
+    {
+        abort_unless($reserva->idCliente === session('usuario_id'), 403);
+
+        $request->validate(
+            ['fechaCheckIn' => ['required', 'date', 'after_or_equal:today']],
+            ['fechaCheckIn.after_or_equal' => 'La nueva fecha de entrada no puede ser anterior a hoy.']
+        );
+
+        if (!$reserva->es_activa) {
+            return back()->withErrors(['reserva' => 'Esta reserva ya no se puede modificar.']);
+        }
+        if (!$reserva->puedeModificarCliente()) {
+            return back()->withErrors(['reserva' => 'El plazo para cambiar la fecha terminó. Comunícate con recepción al 967 051 543.']);
+        }
+
+        if ($error = $reserva->reprogramar($request->input('fechaCheckIn'))) {
+            return back()->withErrors(['reserva' => $error]);
+        }
+
+        $reserva->refresh();
+        return redirect()->route('cliente.reservas')->with('ok',
+            'Listo, tu reserva ' . $reserva->codigo . ' ahora es del ' . $reserva->fechaCheckIn->format('d/m/Y') . ' al ' . $reserva->fechaCheckOut->format('d/m/Y') . '.');
     }
 
     public function comprobante(Reserva $reserva)

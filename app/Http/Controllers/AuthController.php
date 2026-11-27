@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Administrador;
 use App\Models\Cliente;
 use App\Models\Recepcionista;
 use Illuminate\Http\Request;
@@ -27,22 +28,30 @@ class AuthController extends Controller
 
         $data = $request->validate(['correo' => 'required|string', 'clave' => 'required|string']);
 
-        $usuario = Recepcionista::where('correo', $data['correo'])->first();
-        $rol = 'recepcionista';
-        if (!$usuario) {
-            $usuario = Cliente::where('correo', $data['correo'])->first();
-            $rol = 'cliente';
-        }
+        // Se busca el correo en cada perfil: administrador, recepcionista y cliente
+        $cuentas = [
+            [Administrador::class, 'administrador', 'admin.panel'],
+            [Recepcionista::class, 'recepcionista', 'recepcion.panel'],
+            [Cliente::class, 'cliente', 'cliente.buscar'],
+        ];
 
-        if ($usuario && Hash::check($data['clave'], $usuario->clave)) {
-            RateLimiter::clear($key);
-            $request->session()->regenerate();
-            $request->session()->put([
-                'usuario_id' => $usuario->getKey(),
-                'rol'        => $rol,
-                'nombre'     => $usuario->nombre,
-            ]);
-            return redirect()->route($rol === 'cliente' ? 'cliente.buscar' : 'recepcion.panel');
+        foreach ($cuentas as [$modelo, $rol, $ruta]) {
+            $consulta = $modelo::where('correo', $data['correo']);
+            if ($rol !== 'administrador') {
+                $consulta->where('activo', true); // una cuenta desactivada (cambio de rol) no inicia sesión
+            }
+            $usuario = $consulta->first();
+
+            if ($usuario && Hash::check($data['clave'], $usuario->clave)) {
+                RateLimiter::clear($key);
+                $request->session()->regenerate();
+                $request->session()->put([
+                    'usuario_id' => $usuario->getKey(),
+                    'rol'        => $rol,
+                    'nombre'     => $usuario->nombre,
+                ]);
+                return redirect()->route($ruta);
+            }
         }
 
         RateLimiter::hit($key, 15 * 60);

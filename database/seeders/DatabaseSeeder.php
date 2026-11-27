@@ -17,20 +17,24 @@ class DatabaseSeeder extends Seeder
         Cliente::create(['nombre' => 'Juan Pérez',   'dni' => '70123456', 'correo' => 'juan@gmail.com',  'clave' => $clave]);
         Cliente::create(['nombre' => 'María Torres', 'dni' => '70654321', 'correo' => 'maria@gmail.com', 'clave' => $clave]);
 
-        Recepcionista::create(['nombre' => 'Carla Ruiz',    'dni' => '45123456', 'correo' => 'recep01@hotelcataga.pe', 'clave' => $clave]);
-        Recepcionista::create(['nombre' => 'Luis Mendoza',  'dni' => '45654321', 'correo' => 'recep02@hotelcataga.pe', 'clave' => $clave]);
+        Recepcionista::create(['nombre' => 'Carla Ruiz',   'dni' => '45123456', 'correo' => 'recep01@hotelcataga.pe', 'clave' => $clave]);
+        Recepcionista::create(['nombre' => 'Luis Mendoza', 'dni' => '45654321', 'correo' => 'recep02@hotelcataga.pe', 'clave' => $clave]);
 
+        // Precios por noche (ajústalos a la tarifa real del hotel)
         $habs = [
-            ['101', 'Simple', 'Cama de 1 plaza, baño privado, WiFi y TV.', 120],
-            ['102', 'Simple', 'Cama de 1.5 plazas, escritorio, WiFi y TV.', 130],
-            ['201', 'Doble', 'Dos camas de 2 plazas, vista a la ciudad, desayuno incluido.', 220],
-            ['202', 'Doble', 'Cama king, frigobar, desayuno incluido.', 240],
-            ['301', 'Suite Presidencial', 'Sala, jacuzzi, balcón y atención personalizada.', 560],
-            ['302', 'Suite Presidencial', 'Dos ambientes, jacuzzi, vista panorámica y minibar.', 600],
+            ['101', 'Simple', 'Ambiente acogedor con cabecera tapizada, cama matrimonial, baño privado, TV y WiFi.', 120],
+            ['102', 'Simple', 'Cama matrimonial, barra con TV, baño privado y WiFi.', 130],
+            ['201', 'Doble', 'Habitación amplia con cabecera de cuero, espejo, TV con barra, baño privado y WiFi.', 220],
+            ['202', 'Doble', 'Cama amplia con colcha azul, cortinas gruesas, baño privado, TV y WiFi.', 240],
+            ['301', 'Suite Presidencial', 'Jacuzzi privado, techo con espejo, TV, baño privado y vista a la ciudad.', 600],
+            ['302', 'Suite Presidencial', 'Sauna privado, jacuzzi privado, sillón tántrico, TV Smart, baño privado y cama Queen.', 520],
+            ['303', 'Suite Presidencial', 'Jacuzzi privado, sillón tántrico, TV y baño privado.', 450],
         ];
         foreach ($habs as [$num, $tipo, $desc, $precio]) {
             Habitacion::create(['numero' => $num, 'tipoHabitacion' => $tipo, 'descripcion' => $desc,
                 'precioNoche' => $precio, 'estado' => 'Disponible']);
         }
+
+        $this->call(AdministradorSeeder::class);
     }
 }

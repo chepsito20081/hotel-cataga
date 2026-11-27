@@ -43,7 +43,8 @@ class PagoController extends Controller
         }
 
         $restante = max(0, $pago->fechaExpiracion->timestamp - now()->timestamp);
-        return view('cliente.pago_qr', compact('reserva', 'pago', 'restante'));
+        $total = config('cataga.minutos_pago') * 60;
+        return view('cliente.pago_qr', compact('reserva', 'pago', 'restante', 'total'));
     }
 
     // La pantalla del QR consulta esto cada 3 s para saber si ya pagaron

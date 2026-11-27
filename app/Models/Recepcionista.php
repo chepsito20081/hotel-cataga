@@ -11,4 +11,5 @@ class Recepcionista extends Model
     public $timestamps = false;
     protected $guarded = [];
     protected $hidden = ['clave'];
+    protected $casts = ['activo' => 'boolean'];
 }

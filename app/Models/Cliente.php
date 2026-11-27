@@ -11,6 +11,7 @@ class Cliente extends Model
     public $timestamps = false;
     protected $guarded = [];
     protected $hidden = ['clave'];
+    protected $casts = ['activo' => 'boolean'];
 
     public function reservas() { return $this->hasMany(Reserva::class, 'idCliente', 'idCliente'); }
 }

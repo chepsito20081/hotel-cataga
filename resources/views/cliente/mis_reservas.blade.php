@@ -31,6 +31,8 @@
                             <div class="small mt-2 text-success"><i class="bi bi-cash-coin me-1"></i>Reembolso realizado. <a target="_blank" href="{{ route('cliente.reembolso.comprobante', $ultimo) }}">Ver comprobante</a></div>
                         @elseif($r->estado === 'Confirmada' && !$puede)
                             <div class="small mt-2 text-suave"><i class="bi bi-info-circle me-1"></i>Para cambios o cancelación llama al 967 051 543.</div>
+                        @elseif($r->estado === 'Finalizada')
+                            <div class="small mt-2 text-suave"><i class="bi bi-heart me-1"></i>Gracias por visitarnos. Esperamos verte pronto.</div>
                         @endif
                     </div>
                     <div class="text-md-end">
@@ -39,7 +41,7 @@
                         <div class="mt-2 d-flex flex-wrap gap-1 justify-content-md-end">
                             @if($r->estado === 'Temporal')
                                 <a class="btn btn-sm btn-petroleo" href="{{ route('cliente.pago', $r) }}"><i class="bi bi-qr-code me-1"></i>Pagar ahora</a>
-                            @elseif($r->estado === 'Confirmada')
+                            @elseif(in_array($r->estado, ['Confirmada', 'Finalizada']))
                                 <a class="btn btn-sm btn-gold" target="_blank" href="{{ route('cliente.comprobante', $r) }}"><i class="bi bi-file-earmark-text me-1"></i>Comprobante</a>
                             @endif
                             @if($puede)

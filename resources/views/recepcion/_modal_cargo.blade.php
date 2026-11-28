@@ -5,7 +5,7 @@
             <div class="modal-header"><h5 class="modal-title"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Cobrar un inconveniente</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
                 @isset($reservas)
-                    <label class="form-label fw-semibold small">Reserva (confirmadas)</label>
+                    <label class="form-label fw-semibold small">Reserva (confirmadas o finalizadas)</label>
                     <select id="cargoReserva" class="form-select mb-3" required>
                         <option value="">Elige la reserva…</option>
                         @foreach($reservas as $rv)

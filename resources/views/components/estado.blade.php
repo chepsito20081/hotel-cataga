@@ -14,6 +14,7 @@ $mapa = [
     'Cancelado'              => ['dark', 'bi-slash-circle', 'Cancelado'],
     'Reembolso pendiente'    => ['info', 'bi-arrow-counterclockwise', 'Reembolso pendiente'],
     'Reembolsado'            => ['primary', 'bi-cash-coin', 'Reembolsado'],
+    'Finalizada'             => ['secondary', 'bi-check2-all', 'Estadía finalizada'],
     'Por cobrar'             => ['warning', 'bi-exclamation-triangle', 'Por cobrar'],
     'Cobrado'                => ['success', 'bi-check-circle-fill', 'Cobrado'],
     'Anulado'                => ['secondary', 'bi-slash-circle', 'Anulado'],

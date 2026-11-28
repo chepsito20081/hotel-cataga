@@ -71,6 +71,24 @@ class Reserva extends Model
         static::where('estado', 'Temporal')
             ->where('fechaCreacion', '<', now()->subMinutes(config('cataga.minutos_pago')))
             ->doesntHave('pagos')->get()->each->expirar();
+
+        static::finalizarTerminadas();
+    }
+
+    // Reservas confirmadas cuyo check-out ya pasó: pasan a "Finalizada" y la habitación se libera
+    public static function finalizarTerminadas(): void
+    {
+        static::where('estado', 'Confirmada')
+            ->where('fechaCheckOut', '<', now()->toDateString())
+            ->get()->each->finalizar();
+    }
+
+    public function finalizar(): void
+    {
+        DB::transaction(function () {
+            $this->update(['estado' => 'Finalizada']);
+            $this->liberarHabitacion();
+        });
     }
 
     // Política para el cliente: reserva confirmada solo hasta X días antes del check-in

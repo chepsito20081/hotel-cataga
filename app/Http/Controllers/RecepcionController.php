@@ -131,7 +131,7 @@ class RecepcionController extends Controller
     public function cargos()
     {
         $cargos = Cargo::with(['reserva.cliente', 'reserva.habitacion'])->orderByDesc('idCargo')->get();
-        $reservas = Reserva::with(['cliente', 'habitacion'])->where('estado', 'Confirmada')->orderByDesc('idReserva')->get();
+        $reservas = Reserva::with(['cliente', 'habitacion'])->whereIn('estado', ['Confirmada', 'Finalizada'])->orderByDesc('idReserva')->get();
         $habitaciones = Habitacion::orderBy('numero')->get();
         return view('recepcion.cargos', compact('cargos', 'reservas', 'habitaciones'));
     }
@@ -145,8 +145,8 @@ class RecepcionController extends Controller
             'monto.min' => 'El monto debe ser de al menos S/ 1.00.',
         ]);
 
-        if ($reserva->estado !== 'Confirmada') {
-            return back()->withErrors(['reserva' => 'Solo se pueden cobrar cargos a reservas confirmadas.']);
+        if (!in_array($reserva->estado, ['Confirmada', 'Finalizada'], true)) {
+            return back()->withErrors(['reserva' => 'Solo se pueden cobrar cargos a reservas confirmadas o finalizadas.']);
         }
 
         $cargo = Cargo::create([

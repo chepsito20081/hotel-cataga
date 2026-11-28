@@ -145,7 +145,7 @@ class ReservaController extends Controller
 
     public function comprobante(Reserva $reserva)
     {
-        abort_unless($reserva->idCliente === session('usuario_id') && $reserva->estado === 'Confirmada', 404);
+        abort_unless($reserva->idCliente === session('usuario_id') && in_array($reserva->estado, ['Confirmada', 'Finalizada'], true), 404);
         $pago = $reserva->pagos()->where('estado', 'Pagado')->firstOrFail();
         $reserva->load(['cliente', 'habitacion']);
         return view('cliente.comprobante', compact('reserva', 'pago'));

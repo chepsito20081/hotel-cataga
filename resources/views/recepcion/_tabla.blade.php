@@ -22,7 +22,7 @@
                 <span class="badge rounded-pill text-bg-light border text-secondary">Sin notificación del Bot</span>
             @endif
         </td>
-        <td><x-estado :valor="$p->estado" /></td>
+        <td><x-estado :valor="$p->estado" />@if($r->estado === 'Finalizada')<div class="small text-suave mt-1"><i class="bi bi-check2-all me-1"></i>Estadía finalizada</div>@endif</td>
         <td>
             <div class="d-flex flex-wrap gap-1">
                 @if($p->estado === 'Pendiente de validacion')
@@ -49,7 +49,7 @@
                         data-pagado="{{ $p->estado === 'Pagado' || ($p->estado === 'Pendiente de validacion' && $p->notificadoBot) ? 1 : 0 }}">
                         <i class="bi bi-slash-circle"></i></button>
                 @endif
-                @if($r->estado === 'Confirmada')
+                @if(in_array($r->estado, ['Confirmada', 'Finalizada']))
                     <button type="button" class="btn btn-sm btn-outline-warning btn-cargo" title="Cobrar un inconveniente en la habitación"
                         data-url="{{ route('recepcion.cargo.crear', $r) }}" data-codigo="{{ $r->codigo }}" data-cliente="{{ $r->cliente->nombre }}">
                         <i class="bi bi-exclamation-triangle"></i></button>
